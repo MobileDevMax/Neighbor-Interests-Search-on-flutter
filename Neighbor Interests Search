@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(NeighborSearchApp());
+
+class NeighborSearchApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Neighbor Interests Search',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: NeighborSearchPage(),
+    );
+  }
+}
+
+class Neighbor {
+  final String name;
+  final List<String> interests;
+
+  Neighbor({required this.name, required this.interests});
+}
+
+class NeighborSearchPage extends StatefulWidget {
+  @override
+  _NeighborSearchPageState createState() => _NeighborSearchPageState();
+}
+
+class _NeighborSearchPageState extends State<NeighborSearchPage> {
+  final List<Neighbor> neighbors = [
+    Neighbor(name: 'Alice', interests: ['reading', 'hiking', 'cooking']),
+    Neighbor(name: 'Bob', interests: ['gaming', 'photography']),
+    Neighbor(name: 'Charlie', interests: ['music', 'cooking']),
+    Neighbor(name: 'Diana', interests: ['yoga', 'reading']),
+    Neighbor(name: 'Ethan', interests: ['traveling', 'gaming']),
+  ];
+
+  String searchTerm = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final filteredNeighbors = neighbors.where((neighbor) {
+      return neighbor.interests.any((interest) =>
+          interest.toLowerCase().contains(searchTerm.toLowerCase()));
+    }).toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Find Neighbors by Interests'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              decoration: InputDecoration(
+                labelText: 'Search interests...',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.search),
+              ),
+              onChanged: (value) {
+                setState(() {
+                  searchTerm = value;
+                });
+              },
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: filteredNeighbors.length,
+              itemBuilder: (context, index) {
+                final neighbor = filteredNeighbors[index];
+                return ListTile(
+                  leading: CircleAvatar(
+                    child: Text(neighbor.name[0]),
+                  ),
+                  title: Text(neighbor.name),
+                  subtitle: Text('Interests: ${neighbor.interests.join(', ')}'),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
